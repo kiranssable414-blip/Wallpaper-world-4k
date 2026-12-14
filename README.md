@@ -1,1 +1,0 @@
-# Wallpaper-world-4k
