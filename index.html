@@ -1,43 +1,155 @@
-const CACHE_NAME = "wallpaper-world-4k-v1";
 
-const FILES = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon.svg"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>Wallpaper World 4K</title>
+<link rel="manifest" href="./manifest.json">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{padding:20px;text-align:center;background:#111}
+h1{color:#e8bd55;margin:5px}
+header p{color:#aaa;margin:8px}
+.search{width:90%;padding:14px;margin:15px 5%;border-radius:25px;border:1px solid #555;background:#222;color:white;font-size:16px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:10px}
+.categories button{background:#222;color:white;border:1px solid #555;padding:11px 17px;border-radius:22px;white-space:nowrap}
+.categories button.active{background:#d6a83e;color:black}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
+.wall{position:relative;background:#191919;border-radius:12px;overflow:hidden}
+.wall img{width:100%;height:230px;object-fit:cover;display:block}
+.actions{display:flex;justify-content:space-around;padding:10px}
+.actions button{background:#292929;color:white;border:0;padding:9px;border-radius:8px}
+.actions a{background:#d6a83e;color:black;text-decoration:none;padding:9px;border-radius:8px;font-size:13px}
+#empty{text-align:center;color:#aaa;padding:30px}
+footer{text-align:center;padding:25px;color:#888}
+</style>
+</head>
+
+<body>
+<header>
+<h1>🌍 WALLPAPER WORLD 4K</h1>
+<p>Make Your Screen Beautiful</p>
+</header>
+
+<input class="search" id="search" placeholder="🔍 Search wallpapers...">
+
+<div class="categories" id="categories">
+<button class="active" data-cat="All">All</button>
+<button data-cat="Nature">Nature</button>
+<button data-cat="Cars">Cars</button>
+<button data-cat="Mahadev">Mahadev</button>
+<button data-cat="Anime">Anime</button>
+<button data-cat="Abstract">Abstract</button>
+<button data-cat="Favorites">❤️ Favorites</button>
+</div>
+
+<div class="grid" id="grid"></div>
+<div id="empty" hidden>No wallpapers found!</div>
+
+<footer>© 2026 Wallpaper World 4K</footer>
+
+<script>
+const photos = [
+["Nature","photo-1470252649378-9c29740c9fa8"],
+["Nature","photo-1500530855697-b586d89ba3ee"],
+["Nature","photo-1470770841072-f978cf4d019e"],
+["Nature","photo-1441974231531-c6227db76b6e"],
+["Cars","photo-1492144534655-ae79c964c9d7"],
+["Cars","photo-1503376780353-7e6692767b70"],
+["Cars","photo-1503736334956-4c8f8e92946d"],
+["Cars","photo-1511919884226-fd3cad34687c"],
+["Mahadev","photo-1500534623283-312aade485b7"],
+["Mahadev","photo-1518837695005-2083093ee35b"],
+["Anime","photo-1578632767115-351597cf2477"],
+["Anime","photo-1578662996442-48f60103fc96"],
+["Abstract","photo-1550684848-fac1c5b4e853"],
+["Abstract","photo-1550745165-9bc0b252726f"],
+["Abstract","photo-1519608487953-e999c86e7455"]
 ];
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(FILES)
-    )
-  );
-  self.skipWaiting();
+let category = "All";
+let favorites = JSON.parse(localStorage.getItem("ww-favs") || "[]");
+
+const grid = document.getElementById("grid");
+const search = document.getElementById("search");
+const empty = document.getElementById("empty");
+
+function imageUrl(id){
+ return "https://images.unsplash.com/"+id+
+ "?auto=format&fit=crop&w=900&q=85";
+}
+
+function render(){
+ const term = search.value.toLowerCase();
+ const filtered = photos.filter((p,i)=>{
+  const matchCategory = category==="All" ||
+   (category==="Favorites" ? favorites.includes(i) : p[0]===category);
+  return matchCategory && (p[0].toLowerCase().includes(term) ||
+   category.toLowerCase().includes(term));
+ });
+
+ grid.innerHTML = "";
+ empty.hidden = filtered.length>0;
+
+ filtered.forEach(p=>{
+  const i=photos.indexOf(p);
+  const url=imageUrl(p[1]);
+  const card=document.createElement("div");
+  card.className="wall";
+
+  const img=document.createElement("img");
+  img.src=url;
+  img.alt=p[0]+" wallpaper";
+  img.loading="lazy";
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const fav=document.createElement("button");
+  fav.textContent=favorites.includes(i)?"❤️":"♡";
+  fav.onclick=()=>{
+   favorites=favorites.includes(i)
+    ?favorites.filter(x=>x!==i):[...favorites,i];
+   localStorage.setItem("ww-favs",JSON.stringify(favorites));
+   render();
+  };
+
+  const download=document.createElement("a");
+  download.href=url;
+  download.target="_blank";
+  download.rel="noopener";
+  download.download="wallpaper.jpg";
+  download.textContent="⬇ Download";
+
+  actions.append(fav,download);
+  card.append(img,actions);
+  grid.append(card);
+ });
+}
+
+document.querySelectorAll(".categories button").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".categories button")
+   .forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  category=btn.dataset.cat;
+  render();
+ };
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(k => k !== CACHE_NAME)
-        .map(k => caches.delete(k))
-      )
-    )
-  );
-  self.clients.claim();
-});
+search.addEventListener("input",render);
 
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
+ });
+}
 
-  const url = new URL(event.request.url);
-
-  if (url.origin !== self.location.origin) return;
-
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
-    })
-  );
-});
+render();
+</script>
+</body>
+</html>
