@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Discover beautiful HD and 4K wallpapers.">
+<title>Wallpaper World 4K</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  background:#090909;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  padding-bottom:75px;
+}
+
+header {
+  padding:22px 16px 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logo { font-size:21px; font-weight:bold; }
+.logo span { color:#e8b64b; }
+.tag { color:#aaa; font-size:11px; margin-top:5px; }
+
+.search {
+  margin:12px 16px;
+  width:calc(100% - 32px);
+  padding:14px;
+  border:1px solid #333;
+  border-radius:12px;
+  background:#181818;
+  color:white;
+  font-size:15px;
+  outline:none;
+}
+
+h2 { font-size:19px; margin:22px 16px 14px; }
+
+.categories {
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  padding:0 16px 8px;
+  scrollbar-width:none;
+}
+
+.categories button {
+  border:1px solid #333;
+  background:#181818;
+  color:white;
+  padding:10px 16px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+
+.categories button.active {
+  background:#e8b64b;
+  color:#111;
+  border-color:#e8b64b;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  padding:0 12px;
+}
+
+.wall {
+  position:relative;
+  overflow:hidden;
+  border-radius:13px;
+  background:#222;
+  aspect-ratio:0.68;
+}
+
+.wall img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.wall .actions {
+  position:absolute;
+  bottom:9px;
+  left:8px;
+  right:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.wall button {
+  border:0;
+  border-radius:20px;
+  background:#111d;
+  color:white;
+  padding:9px 11px;
+  font-size:13px;
+}
+
+.wall .heart {
+  font-size:19px;
+  color:white;
+}
+
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:#151515;
+  border-top:1px solid #333;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 4px;
+  z-index:10;
+}
+
+nav button {
+  background:none;
+  border:0;
+  color:#aaa;
+  font-size:12px;
+}
+
+nav button.active { color:#e8b64b; }
+
+.empty {
+  padding:30px;
+  text-align:center;
+  color:#aaa;
+  grid-column:1/-1;
+}
+
+footer {
+  text-align:center;
+  color:#777;
+  padding:24px 10px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">WALLPAPER <span>WORLD 4K</span></div>
+    <div class="tag">Your world. Your style.</div>
+  </div>
+  <div>💎</div>
+</header>
+
+<input class="search" id="search"
+placeholder="🔍 Search wallpapers..." />
+
+<h2 id="heading">Explore Wallpapers ✨</h2>
+
+<div class="categories" id="categories">
+  <button class="active" data-cat="All">All</button>
+  <button data-cat="Nature">Nature</button>
+  <button data-cat="Cars">Cars</button>
+  <button data-cat="Mahadev">Mahadev</button>
+  <button data-cat="Anime">Anime</button>
+  <button data-cat="Abstract">Abstract</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>Wallpaper World 4K · Made with ❤️</footer>
+
+<nav>
+  <button class="active" id="homeBtn">🏠<br>Home</button>
+  <button id="favBtn">❤️<br>Favourites</button>
+  <button id="installBtn">⬇️<br>Install</button>
+</nav>
+
+<script>
+const photos = [
+ {
+  name:"Mountain View",
+  cat:"Nature",
+  id:"1464822759023-fed622ff2c3b"
+ },
+ {
+  name:"Green Forest",
+  cat:"Nature",
+  id:"1448375240586-882707db888b"
+ },
+ {
+  name:"Beautiful Sky",
+  cat:"Nature",
+  id:"1470770841072-f978cf4d019e"
+ },
+ {
+  name:"Luxury Car",
+  cat:"Cars",
+  id:"1492144534655-ae79c964c9d7"
+ },
+ {
+  name:"Sports Car",
+  cat:"Cars",
+  id:"1503376780353-7e6692767b70"
+ },
+ {
+  name:"Night Drive",
+  cat:"Cars",
+  id:"1511919884226-fd3cad34687c"
+ },
+ {
+  name:"Anime Art",
+  cat:"Anime",
+  id:"1578632767115-351597cf2477"
+ },
+ {
+  name:"Anime Style",
+  cat:"Anime",
+  id:"1601850494422-3cf14624b0b3"
+ },
+ {
+  name:"Abstract Art",
+  cat:"Abstract",
+  id:"1550745165-9bc0b252726f"
+ },
+ {
+  name:"Dark Abstract",
+  cat:"Abstract",
+  id:"1557682250-33bd709cbe85"
+ },
+ {
+  name:"Shiva Inspired",
+  cat:"Mahadev",
+  id:"1518837695005-2083093ee35b"
+ },
+ {
+  name:"Cosmic Art",
+  cat:"Mahadev",
+  id:"1462331940025-496dfbfc7564"
+ }
+];
+
+const grid = document.getElementById("grid");
+const search = document.getElementById("search");
+const heading = document.getElementById("heading");
+
+let category = "All";
+let favourites = JSON.parse(
+ localStorage.getItem("ww4k-favs") || "[]"
+);
+let showFav = false;
+let deferredPrompt = null;
+
+function imageURL(id) {
+ return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&q=90`;
+}
+
+function render() {
+ const query = search.value.toLowerCase();
+
+ const results = photos.filter(p => {
+  const matchCat = category === "All" || p.cat === category;
+  const matchSearch =
+   p.name.toLowerCase().includes(query) ||
+   p.cat.toLowerCase().includes(query);
+  const matchFav = !showFav || favourites.includes(p.id);
+  return matchCat && matchSearch && matchFav;
+ });
+
+ grid.innerHTML = "";
+
+ if (!results.length) {
+  grid.innerHTML = '<div class="empty">No wallpapers found ❤️</div>';
+  return;
+ }
+
+ results.forEach(p => {
+  const isFav = favourites.includes(p.id);
+  const card = document.createElement("div");
+  card.className = "wall";
+
+  const img = document.createElement("img");
+  img.src = imageURL(p.id);
+  img.alt = p.name;
+  img.loading = "lazy";
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const fav = document.createElement("button");
+  fav.className = "heart";
+  fav.textContent = isFav ? "❤️" : "🤍";
+  fav.onclick = () => {
+   if (favourites.includes(p.id)) {
+    favourites = favourites.filter(x => x !== p.id);
+   } else {
+    favourites.push(p.id);
+   }
+   localStorage.setItem("ww4k-favs",JSON.stringify(favourites));
+   render();
+  };
+
+  const download = document.createElement("button");
+  download.textContent = "⬇ Download";
+  download.onclick = () => downloadPhoto(p);
+
+  actions.append(fav,download);
+  card.append(img,actions);
+  card.title = p.name;
+  card.onclick = (e) => {
+   if (e.target.tagName === "IMG") {
+    window.open(imageURL(p.id)," _blank");
+   }
+  };
+  grid.appendChild(card);
+ });
+}
+
+async function downloadPhoto(p) {
+ try {
+  const response = await fetch(imageURL(p.id));
+  if (!response.ok) throw new Error("Download failed");
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Wallpaper-World-" + p.name.replace(/\s/g,"-") + ".jpg";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),3000);
+ } catch(e) {
+  alert("Download unavailable. Please check your internet connection.");
+ }
+}
+
+document.querySelectorAll("[data-cat]").forEach(btn => {
+ btn.onclick = () => {
+  document.querySelectorAll("[data-cat]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  category = btn.dataset.cat;
+  showFav = false;
+  heading.textContent = category === "All" ? "Explore Wallpapers ✨" : category + " Wallpapers";
+  render();
+ };
+});
+
+search.addEventListener("input",render);
+
+document.getElementById("homeBtn").onclick = () => {
+ showFav = false;
+ heading.textContent = "Explore Wallpapers ✨";
+ document.getElementById("homeBtn").classList.add("active");
+ document.getElementById("favBtn").classList.remove("active");
+ render();
+};
+
+document.getElementById("favBtn").onclick = () => {
+ showFav = true;
+ heading.textContent = "My Favourites ❤️";
+ document.getElementById("favBtn").classList.add("active");
+ document.getElementById("homeBtn").classList.remove("active");
+ render();
+};
+
+document.getElementById("installBtn").onclick = async () => {
+ if (deferredPrompt) {
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+ } else {
+  alert("Chrome menu ⋮ मधून Add to Home screen निवडा.");
+ }
+};
+
+window.addEventListener("beforeinstallprompt", e => {
+ e.preventDefault();
+ deferredPrompt = e;
+});
+
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load",() => {
+  navigator.serviceWorker.register("./sw.js")
+  .catch(err => console.log("SW error",err));
+ });
+}
+
+render();
+</script>
+
+</body>
+</html>
